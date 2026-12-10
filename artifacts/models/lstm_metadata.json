@@ -1,0 +1,63 @@
+{
+  "model_name": "lstm_mc_dropout",
+  "version": "0.1.0",
+  "trained_at": "2026-12-10T15:25:33.594234+00:00",
+  "feature_schema": [
+    "link_utilization_percent",
+    "latency_ms",
+    "packet_loss_percent",
+    "queue_depth",
+    "flow_count",
+    "util_roll_mean_5",
+    "util_roll_std_5",
+    "util_delta_1",
+    "latency_delta_1",
+    "queue_pressure_ratio"
+  ],
+  "config": {
+    "input_size": 10,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.2,
+    "horizon": 6
+  },
+  "scaler": {
+    "x_mean": [
+      54.216276118783355,
+      14.463300293479664,
+      0.7918121758531768,
+      59.070448085457045,
+      126.21495251891196,
+      54.224703603064825,
+      4.456237797859055,
+      -0.004362211732228904,
+      -8.333906415049763e-05,
+      0.23628179269330749
+    ],
+    "x_scale": [
+      22.00186020687053,
+      9.35671807507922,
+      1.4936377229181979,
+      74.62011772539589,
+      67.13784484919564,
+      20.84943058784962,
+      6.437269323746103,
+      8.371385619873143,
+      1.7679996684421593,
+      0.29848047038581865
+    ],
+    "y_mean": 54.14479698099492,
+    "y_scale": 22.06587129451578
+  },
+  "test_metrics": {
+    "model_name": "lstm_mc_dropout",
+    "rmse": 5.0329,
+    "mae": 3.4096,
+    "r2": 0.9472,
+    "precision": 0.9015,
+    "recall": 0.8618,
+    "f1": 0.8812,
+    "inference_p95_ms": 0.8817,
+    "split": "test"
+  }
+}
