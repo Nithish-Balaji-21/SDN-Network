@@ -1,0 +1,17 @@
+services:
+  netpulse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: netpulse-sdn
+    ports:
+      - "8000:8000"
+    environment:
+      NETPULSE_ENVIRONMENT: production
+      NETPULSE_LOG_LEVEL: INFO
+      NETPULSE_TELEMETRY_MODE: simulation
+      NETPULSE_CORS_ORIGINS: '["http://localhost:8000","http://127.0.0.1:8000"]'
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    restart: unless-stopped

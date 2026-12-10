@@ -1,8 +1,16 @@
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.env
-.venv/
 .git/
-.gitignore
+.github/
+.venv/
+.pip-cache/
+.tmp/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+data/
+logs/
+tests/
+md files/
+*.pptx
+.env
