@@ -1,0 +1,25 @@
+# Virtual environments & local caches (kept on D:)
+.venv/
+.pip-cache/
+.tmp/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & local databases
+.env
+.env.local
+data/*.db
+data/*.sqlite*
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
