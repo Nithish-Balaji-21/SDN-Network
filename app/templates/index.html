@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetPulse — SDN Traffic Engineering &amp; Forecasting</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">NetPulse</div>
+          <div class="brand-sub">Spine-Leaf Traffic Engineering Console</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <label class="control-group">
+          <span>Scenario</span>
+          <select id="scenario-select" aria-label="Traffic scenario">
+            <option value="normal">Normal</option>
+            <option value="growth">Traffic Growth</option>
+            <option value="microburst">Microburst</option>
+            <option value="ddos">DDoS Saturation</option>
+            <option value="degradation">Link Degradation</option>
+          </select>
+        </label>
+
+        <label class="control-group">
+          <span>Policy</span>
+          <select id="routing-select" aria-label="Routing mode">
+            <option value="predictive">Predictive ECMP</option>
+            <option value="reactive">Reactive ECMP</option>
+            <option value="traditional">Traditional ECMP</option>
+          </select>
+        </label>
+
+        <button id="step-btn" class="btn btn-secondary" type="button">Step +1 Tick</button>
+        <button id="refresh-toggle" class="btn btn-primary" type="button" data-active="true">
+          Live Polling: On
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Console views">
+      <button class="nav-tab active" data-view="overview" role="tab" aria-selected="true">Overview</button>
+      <button class="nav-tab" data-view="forecasting" role="tab" aria-selected="false">Forecasting &amp; Benchmarks</button>
+      <button class="nav-tab" data-view="flows" role="tab" aria-selected="false">Flows &amp; Policy Log</button>
+    </nav>
+
+    <div id="error-banner" class="banner banner-error hidden" role="alert"></div>
+
+    <main class="content">
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-label">Bottleneck Utilization (l1-s1)</div>
+            <div class="kpi-value mono" id="kpi-util">--</div>
+            <div class="kpi-sub mono" id="kpi-util-base">Baseline: --</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Average Latency</div>
+            <div class="kpi-value mono" id="kpi-latency">--</div>
+            <div class="kpi-sub mono" id="kpi-latency-base">Baseline: --</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Packet Loss</div>
+            <div class="kpi-value mono" id="kpi-loss">--</div>
+            <div class="kpi-sub mono" id="kpi-loss-base">Baseline: --</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Active Throughput</div>
+            <div class="kpi-value mono" id="kpi-throughput">--</div>
+            <div class="kpi-sub mono" id="kpi-tick">Tick: --</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Spine-Leaf Topology</h2>
+              <span class="badge mono" id="topo-mode-badge">predictive</span>
+            </div>
+            <div class="panel-body">
+              <svg id="topology-svg" viewBox="0 0 640 340" class="topology-svg" role="img" aria-label="Spine-leaf network topology"></svg>
+              <div class="legend">
+                <span><i class="dot ok"></i> &lt; 60%</span>
+                <span><i class="dot warn"></i> 60–80%</span>
+                <span><i class="dot crit"></i> &ge; 80%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Link Utilization History</h2>
+              <span class="muted mono" id="history-count">0 samples</span>
+            </div>
+            <div class="panel-body">
+              <canvas id="history-chart" width="600" height="290" aria-label="Utilization history chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FORECASTING & BENCHMARKS -->
+      <section id="view-forecasting" class="view">
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-label">Forecast Model</div>
+            <div class="kpi-value mono" id="fc-model">--</div>
+            <div class="kpi-sub mono" id="fc-latency">Inference: --</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Congestion Probability</div>
+            <div class="kpi-value mono" id="fc-prob">--</div>
+            <div class="kpi-sub">Horizon: 6 steps (12s)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Peak Predicted Utilization</div>
+            <div class="kpi-value mono" id="fc-peak">--</div>
+            <div class="kpi-sub">90% MC-Dropout interval</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Multi-Step Link Utilization Forecast (Actual + 90% Interval)</h2>
+          </div>
+          <div class="panel-body">
+            <canvas id="forecast-chart" width="1100" height="300" aria-label="Multi-step forecast chart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Held-Out Test Benchmark Comparison</h2>
+            <span class="muted">Evaluated on chronological test split</span>
+          </div>
+          <div class="panel-body table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">RMSE</th>
+                  <th class="num">MAE</th>
+                  <th class="num">R&sup2;</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1</th>
+                  <th class="num">p95 Latency (ms)</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody">
+                <tr><td colspan="8" class="empty-cell">Loading benchmark results...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FLOWS & POLICY LOG -->
+      <section id="view-flows" class="view">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Active Flows</h2>
+            <span class="muted mono" id="flows-count">0 active flows</span>
+          </div>
+          <div class="panel-body table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Flow ID</th>
+                  <th>Source &rarr; Dest</th>
+                  <th>Path</th>
+                  <th>Mode</th>
+                  <th class="num">Throughput</th>
+                  <th class="num">Latency</th>
+                  <th class="num">Loss</th>
+                  <th>Selection Reason</th>
+                </tr>
+              </thead>
+              <tbody id="flows-tbody">
+                <tr><td colspan="8" class="empty-cell">No active flows</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Policy Action &amp; Rollback Audit Log</h2>
+            <span class="muted">Hysteresis-guarded OpenFlow weight changes</span>
+          </div>
+          <div class="panel-body table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Severity</th>
+                  <th>Target</th>
+                  <th>Status</th>
+                  <th>Command</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="actions-tbody">
+                <tr><td colspan="8" class="empty-cell">No policy actions recorded yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
